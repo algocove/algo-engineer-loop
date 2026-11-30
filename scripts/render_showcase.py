@@ -1,0 +1,149 @@
+"""Build README figures and an animated replay of real CLI output on fixtures.
+
+Optional authoring dependencies: Pillow, matplotlib. Not required by core tools.
+Run from repository root. Figures are illustrative, NOT real model benchmarks.
+"""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+from PIL import Image, ImageDraw, ImageFont
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+
+ROOT = Path(__file__).resolve().parents[1]
+BG = '#0d1729'
+CARD = '#17253c'
+INK = '#edf4ff'
+MUTED = '#afc1da'
+TEAL = '#53d9bf'
+BLUE = '#7b9fff'
+RED = '#f68e99'
+
+
+def font(size, path):
+    return ImageFont.truetype(str(path), size)
+
+
+def canvas(title, subtitle, path, height=640):
+    im = Image.new('RGB', (1200, height), BG)
+    d = ImageDraw.Draw(im)
+    d.text((48, 30), title, font=font(34,path), fill=INK)
+    d.text((48, 85), subtitle, font=font(17,path), fill=MUTED)
+    return im, d
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--font', type=Path, required=True, help='Chinese-capable .ttf/.ttc font')
+    args = parser.parse_args()
+    assets = ROOT/'assets'
+    assets.mkdir(exist_ok=True)
+    im,d=canvas('你的通用算法工程师助手','从“我想解决这个问题”，到可执行、可验证的算法方案。',args.font,400)
+    for x,small,big in [(48,'01  UNDERSTAND','理解实际需求'),(424,'02  ENGINEER','定义与迭代算法'),(800,'03  VALIDATE','用证据验收交付')]:
+        d.rounded_rectangle((x,165,x+350,295),radius=18,fill=CARD)
+        d.text((x+22,187),small,font=font(16,args.font),fill=TEAL)
+        d.text((x+22,222),big,font=font(26,args.font),fill=INK)
+    d.text((48,345),'ALGO ENGINEER LOOP  /  Agent workflow + executable analysis tools',font=font(16,args.font),fill=MUTED)
+    im.save(assets/'assistant-hero.png',optimize=True)
+
+    im,d=canvas('需求不是模型名称，而是一个待解决的问题','需求拆解示意 · 由宿主 Agent 推理，当前主要接入视觉感知任务',args.font,650)
+    headings=['用户的实际需求','转成算法定义','明确验证与约束']
+    for x,h in zip([48,424,800],headings): d.text((x,145),h,font=font(23,args.font),fill=TEAL)
+    examples=[['暗场总是认错武器','检测 / 类别混淆分析','误报、漏报、场景覆盖'],['数字偶尔突然跳变','OCR + 时序问题定位','整串错误、空白、延迟'],['读血条，还要足够快','定位 + 数值回归','最大误差、p95、显存']]
+    for j,example in enumerate(examples):
+        y=203+j*115
+        for x,t in zip([48,424,800],example):
+            d.rounded_rectangle((x,y,x+350,y+84),radius=12,fill=CARD)
+            d.text((x+18,y+28),t,font=font(22,args.font),fill=INK)
+    d.text((48,590),'先检查数据、已有代码和运行链路，再决定规则、训练、增强或部署修复。',font=font(19,args.font),fill=MUTED)
+    im.save(assets/'requirement-map.png',optimize=True)
+
+    # Run the actual tools. Persist exact requests, reports and stdout for reproducibility.
+    with tempfile.TemporaryDirectory(prefix='algo-showcase-') as temp:
+        work=Path(temp)
+        rows=[]
+        for i in range(200):
+            high=i<100
+            rows.append(dict(id=str(i),group=f'video-{i%4}',split='val',confidence=.95 if high else .55,
+                             correct=(i%50!=0) if high else (i%5!=0),label_sha256='fixture-label'))
+        domain=[]
+        for name,counts,errors in [('real',[80,20],[24,1]),('synthetic',[20,80],[1,4])]:
+            for sl,n,err in zip(['dark','bright'],counts,errors):
+                for i in range(n):domain.append(dict(id=f'{name}-{sl}-{i}',group=name,split='val',domain=name,slice=sl,correct=i>=err))
+        requests={
+            'select':{'records':rows,'budget':12},
+            'domain-gap':{'records':domain},
+            'calibrate':{'records':rows,'max_error_rate':.08,'min_accepted':50,'min_coverage':.4},
+            'gate':{'metrics':{'f1':.94,'latency_p95_ms':12},'rules':{'f1':{'direction':'min','limit':.9},'latency_p95_ms':{'direction':'max','limit':10}}},
+        }
+        reports,transcript={},[]
+        for name,data in requests.items():
+            request=work/f'{name}.json'; output=work/f'{name}.report.json'
+            request.write_text(json.dumps(data),encoding='utf-8')
+            result=subprocess.run([sys.executable,str(ROOT/'scripts/optimization.py'),name,'--input',str(request),'--output',str(output)],capture_output=True,text=True,encoding='utf-8')
+            if result.returncode not in (0,2):raise RuntimeError(result.stderr+result.stdout)
+            reports[name]=json.loads(output.read_text(encoding='utf-8'))
+            transcript.append({'command':name,'exit_code':result.returncode,'stdout':result.stdout.replace(str(work),'<demo-dir>')})
+        (assets/'showcase-evidence.json').write_text(json.dumps({'kind':'constructed_fixture_not_benchmark','requests':requests,'reports':reports,'transcript':transcript},ensure_ascii=False,indent=2),encoding='utf-8')
+
+    plt.rcParams.update({'font.family':'DejaVu Sans','axes.spines.top':False,'axes.spines.right':False,'figure.facecolor':'#f5f8fc','axes.facecolor':'#ffffff','axes.titleweight':'bold','font.size':11})
+    fig,axs=plt.subplots(1,3,figsize=(15,4.7),layout='constrained')
+    fig.suptitle('Optimization reports | Constructed fixtures, not model benchmarks',fontsize=17,fontweight='bold')
+    slices=reports['domain-gap']['slices']
+    xs=list(range(len(slices)))
+    axs[0].bar([x-.18 for x in xs],[s['real_n'] for s in slices],.36,label='Real-domain fixture',color='#5579d5')
+    axs[0].bar([x+.18 for x in xs],[s['synthetic_n'] for s in slices],.36,label='Synthetic-domain fixture',color='#2fa890')
+    axs[0].set(xticks=xs,xticklabels=[s['slice'] for s in slices],ylabel='Sample count',title='01 / Find coverage gaps')
+    axs[0].legend(fontsize=8)
+    curve=reports['calibrate']['risk_coverage_curve']
+    axs[1].plot([r['coverage']*100 for r in curve],[r['error_rate']*100 for r in curve],'-o',label='Observed error',color='#5579d5')
+    axs[1].plot([r['coverage']*100 for r in curve],[r['wilson_upper_95']*100 for r in curve],'--o',label='Wilson upper 95%',color='#c47655')
+    axs[1].axhline(8,color='#b65868',linestyle=':',label='Requested max: 8%')
+    axs[1].set(xlabel='Retained samples (%)',ylabel='Error rate (%)',title='02 / Balance risk & coverage',ylim=(0,25))
+    axs[1].legend(fontsize=8)
+    checks=reports['gate']['checks']
+    axs[2].axis('off');axs[2].set_title('03 / Enforce every constraint')
+    for j,c in enumerate(checks):
+        color='#258c75' if c['passed'] else '#bc5264'
+        axs[2].text(.05,.74-j*.30,('PASS' if c['passed'] else 'FAIL')+'  '+c['metric'],fontsize=15,fontweight='bold',color=color,transform=axs[2].transAxes)
+        axs[2].text(.05,.63-j*.30,f"observed {c['value']} | limit {c['limit']}",fontsize=12,transform=axs[2].transAxes)
+    axs[2].text(.05,.1,'Decision: reject candidate',fontsize=13,fontweight='bold',transform=axs[2].transAxes)
+    fig.savefig(assets/'optimization-reports.png',dpi=135);plt.close(fig)
+
+    fig,ax=plt.subplots(figsize=(12,3.8),layout='constrained')
+    target=10000;counts=[500,1000,2000,4000,8000,10000]
+    ax.bar(range(6),counts,color=['#a6bddf']*5+['#279b87'])
+    ax.axhline(target,color='#263c59',linestyle='--',label='Declared full-pool target')
+    for i,n in enumerate(counts):ax.text(i,n+220,f'{n:,}',ha='center',fontsize=12)
+    ax.set(xticks=list(range(6)),xticklabels=[f'R{i:02d}' for i in range(6)],ylim=(0,12000),ylabel='Unique reviewed development IDs',title='Coverage contract | Illustrative schedule, not a completed training run')
+    ax.legend(loc='upper left');fig.savefig(assets/'coverage-schedule.png',dpi=135);plt.close(fig)
+
+    # Animated presentation of actual command results; not a desktop screen recording.
+    steps=[
+      ('你的需求','暗场图标经常认错，推理延迟需要低于10ms。','需求拆解示例；后续命令使用构造数据。'),
+      ('01  select',f"选取 {reports['select']['selected_count']} 个待审样本",'按录像分组轮询，不确定性排序；不使用冻结test。'),
+      ('02  domain-gap',f"分桶分布总变差 = {reports['domain-gap']['slice_distribution_total_variation']:.2f}",'暗场真实样本较多，合成样本覆盖不足。'),
+      ('03  calibrate',f"选择阈值 {reports['calibrate']['selected']['threshold']:.2f}，保留 {reports['calibrate']['selected']['coverage']:.0%}",'同时检查风险上界与最低保留率。'),
+      ('04  gate','精度约束通过；延迟12ms > 10ms，拒绝放行。','实际退出码 2：单个指标提升不能抵消另一项超标。'),
+      ('可追溯的下一步','保留原始报告，定位延迟并设计下一次实验。','报告包含输入与工具SHA-256；不自动伪造训练成果。')]
+    frames=[]
+    for i,(title,line,detail) in enumerate(steps):
+        im,d=canvas('需求 → 算法问题 → 工具分析 → 验收决策','实际CLI结果动画回放 · 构造示例数据 · 非桌面录屏 / 非游戏实测',args.font,500)
+        d.rounded_rectangle((48,145,1152,405),radius=18,fill=CARD)
+        d.text((76,172),title,font=font(27,args.font),fill=TEAL)
+        d.text((76,235),line,font=font(26,args.font),fill=INK)
+        d.text((76,305),detail,font=font(20,args.font),fill=MUTED)
+        for j in range(6):d.rounded_rectangle((48+j*185,448,215+j*185,454),radius=3,fill=TEAL if j<=i else CARD)
+        frames.append(im.quantize(colors=96))
+    frames[0].save(assets/'assistant-demo.gif',save_all=True,append_images=frames[1:],duration=[2600]*6,loop=0,optimize=True,disposal=2)
+    frames[3].convert('RGB').save(assets/'demo-poster.png',optimize=True)
+    print('Generated hero, requirement map, report charts, coverage diagram, CLI replay and evidence.')
+
+
+if __name__ == '__main__':
+    main()

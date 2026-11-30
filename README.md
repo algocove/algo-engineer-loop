@@ -1,38 +1,66 @@
 <div align="center">
 
-<img src="assets/hero.svg" alt="Algorithm Engineer Loop — Evidence-driven game perception" width="100%" />
+<img src="assets/assistant-hero.png" alt="Algorithm Engineer Loop — Your general-purpose algorithm engineering assistant" width="100%" />
 
 # Algorithm Engineer Loop
 
-**从真实视频到可验收模型的算法工程闭环**
+**你的通用算法工程师助手：把实际需求，变成可执行、可验证的算法方案。**
 
-全池覆盖 · 受控实验 · 数据驱动优化 · 可追溯交付
+理解需求 · 定义问题 · 设计实验 · 迭代模型 · 验收交付
 
 [![Core tests](https://github.com/comfortableasd/algo-engineer-loop/actions/workflows/tests.yml/badge.svg)](https://github.com/comfortableasd/algo-engineer-loop/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![Core dependencies](https://img.shields.io/badge/Core-standard_library-16877A)
 
-[快速开始](#快速开始) · [能力矩阵](#能力矩阵) · [系统设计](#系统设计) · [数据合同](contracts/optimization.md) · [Agent 入口](SKILL.md)
+[观看 Demo](#看它如何工作) · [快速开始](#快速开始) · [能力矩阵](#能力矩阵) · [系统设计](#系统设计) · [数据合同](contracts/optimization.md) · [Agent 入口](SKILL.md)
 
 </div>
 
 ---
 
-## 为什么需要这个项目
+## 说出问题，让助手组织解决路径
 
-游戏感知模型的难点常常发生在训练之外：相邻帧泄漏、合成与实机不一致、少量样本上的虚高指标，以及部署时的预处理偏差。
+“暗场识别总出错”“读数偶尔跳变”“模型太慢”“数据很多，却不知道该先清洗哪一批”——你面对的通常是一个实际问题，而不是已经定义好的模型任务。
 
-**Algo Engineer Loop 将数据范围、实验条件和验收证据变成可检查的合同。** 它为检测、OCR、血条回归组织统一的工程闭环，帮助 Agent 明确下一步、验证完成条件，并留下可复现记录。
+**Algo Engineer Loop 把需求理解、问题建模、数据诊断、实验设计和验收组织成一条连续的工作流。** 它帮助宿主 AI Agent 检查已有实现，选择合适方法，使用工具验证假设，再根据证据推进下一步。
 
-> **当前定位**：可运行的分析工具、覆盖门禁和 Agent 工作流。模型训练、图像合成、特征提取和部署运行时通过已有项目接入；本仓库不包含完整训练框架，不宣称零误识别或尚未实测的性能收益。
+> 通用的是工程方法与分析接口。当前已落地的专业路由以目标检测、OCR和血条回归为主；训练器、合成器及其他领域适配器需要接入已有项目。它不是独立聊天模型，也不承诺自动解决所有算法问题。
+
+![从用户需求到算法定义和验收约束](assets/requirement-map.png)
 
 <table>
 <tr>
-<td width="33%"><strong>Coverage first</strong><br/>以原始视频帧 × ROI 为总分母。几百帧抽测通过，不能代表全池完成。</td>
-<td width="33%"><strong>Controlled iteration</strong><br/>先归因，再改变一个因素。使用一致的数据、环境与指标比较候选。</td>
-<td width="33%"><strong>Evidence over claims</strong><br/>输出带哈希的报告，分清覆盖、质量、部署与独立测试结论。</td>
+<td width="33%"><strong>Understand the problem</strong><br/>先明确输入、输出、数据与成本，把业务描述转成可验证任务。</td>
+<td width="33%"><strong>Engineer the solution</strong><br/>检查现有代码与模型，选择规则、数据优化、训练或运行时修复。</td>
+<td width="33%"><strong>Prove the result</strong><br/>覆盖、质量和性能分别验收，留下完整证据与下一步行动。</td>
 </tr>
 </table>
+
+## 看它如何工作
+
+![通用算法工程师助手的需求到验收Demo](assets/assistant-demo.gif)
+
+**演示过程**：实际需求 → 分组主动选样 → 域差异分析 → 拒识阈值选择 → 多目标验收 → 下一轮行动。
+
+动图是对工具实际命令结果的排版回放，不是交互式应用录屏。需求拆解为Agent工作流示例；命令使用构造数据，图中数值不代表真实模型成绩。请求、报告和退出码见[演示证据](assets/showcase-evidence.json)。[静态预览](assets/demo-poster.png)适合不能播放GIF的阅读器。
+
+## 不只给建议，也给可检查的结果
+
+![分布差异、风险覆盖率与多目标验收图表](assets/optimization-reports.png)
+
+- **左图：数据覆盖差异。** 找出合成与真实验证样本在不同场景的数量缺口，再决定定向补样。
+- **中图：风险与保留率。** 调阈值时同时看错误风险与拒识代价，不能只留下少数容易样本。
+- **右图：同时满足约束。** 示例精度达标，但延迟超过预算，工具仍拒绝放行。
+
+以上图表由`optimization.py`的构造样本输出绘制；只演示判断逻辑，不是性能基准。
+
+### 一条命令，从需求开始
+
+把下面的请求交给能读取本仓库的Agent：
+
+> 请使用 algo-engineer-loop。我的需求是：**[实际问题]**。数据在：**[路径]**，已有代码在：**[路径]**，约束是：**[质量/延迟/设备/预算]**。先把需求转成算法问题，检查现有实现，建立可验证基线；按证据迭代，并报告未解决项。不要把小子集成功当作全量完成。
+
+详见[需求到算法问题](workflows/requirement-to-algorithm.md)。需求理解由宿主Agent完成；本仓库的脚本执行确定性分析与门禁。
 
 ## 快速开始
 
@@ -122,6 +150,10 @@ algo-engineer-loop/
 
 ## 全量意味着什么
 
+![逐轮唯一真实帧槽覆盖计划](assets/coverage-schedule.png)
+
+*图示为合同规定的扩量计划，不表示已经执行过这次训练。*
+
 **原始帧槽总池 ≠ 已筛选样本 ≠ 训练集 ≠ 独立测试集。**
 
 1. 从实际解码结果固定所有视频的帧数与ROI清单。
@@ -170,6 +202,8 @@ python scripts/coverage_gate.py --task-dir work/my-game --final
 | 文档 | 内容 |
 |---|---|
 | [Agent入口](SKILL.md) | 如何调用与恢复任务 |
+| [需求到算法问题](workflows/requirement-to-algorithm.md) | 将业务描述转成输入、输出与评价合同 |
+| [项目介绍素材](docs/launch-kit.md) | 可复用的简介与发布草稿 |
 | [全池处理协议](workflows/full-pool.md) | 分母、扩量、完成条件 |
 | [通用优化循环](workflows/optimization.md) | 六项能力如何组合 |
 | [优化数据合同](contracts/optimization.md) | 字段、退出码、统计口径 |
@@ -179,5 +213,16 @@ python scripts/coverage_gate.py --task-dir work/my-game --final
 ---
 
 <div align="center">
-<sub>Built for measurable progress — from the first reviewed frame to the complete real-world pool.</sub>
+<sub>Your problem. A structured path to a verified algorithmic solution.</sub>
 </div>
+
+### 复现首页图表
+
+首页素材生成需要可选依赖`Pillow`与`matplotlib`，不属于核心运行依赖。
+
+```bash
+python -m pip install Pillow matplotlib
+python scripts/render_showcase.py --font /path/to/chinese-font.ttf
+```
+
+Windows可使用系统已有的中文字体文件。脚本会执行构造样本分析，再更新assets中的图表、动图及原始报告；不会训练模型或读取用户数据。
