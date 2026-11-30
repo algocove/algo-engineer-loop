@@ -74,7 +74,9 @@ python scripts/demo_research.py --output-dir work/research-demo
 ```
 
 Demos refuse to overwrite their output directories. Use a fresh directory for a
-second run. While the repository is private, cloning requires repository access.
+second run.
+
+If you try the project, [share what worked or where you got stuck](https://github.com/algocove/algo-engineer-loop/issues/1).
 
 Give a host Agent this prompt:
 
