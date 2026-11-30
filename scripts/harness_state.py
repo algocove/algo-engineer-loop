@@ -19,6 +19,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from task_catalog import DEFINITIONS, LEGACY_FRAME_TASKS, NON_TRAINING_TASKS, profile
 
 PHASES = ['P0', 'P1', 'P2', 'P3', 'P4', 'P5', 'P6', 'P7', 'P8', 'P9']
 PHASE_NAMES = {
@@ -68,6 +69,7 @@ def cmd_init(args):
         'task_id': args.task_id,
         'requirement': args.requirement,
         'task_type': args.task_type,
+        'task_profile': profile(args.task_type),
         'branch': args.branch or '',
         'work_root': str(task_dir),
         'created_at': now(),
@@ -87,13 +89,22 @@ def cmd_init(args):
 
 
 def enforce_coverage(task_dir, state, phase, status):
-    if state.get('task_type') not in ('detection', 'ocr', 'healthbar'):
+    task_type = state.get('task_type')
+    if task_type not in DEFINITIONS:
+        raise SystemExit('Unknown task type; update the task registry before continuing')
+    if task_type in NON_TRAINING_TASKS:
         return
     final = status == 'done' and phase in ('P4', 'P5', 'P6', 'P7', 'P8', 'P9')
     required = final or (phase == 'P3' and status == 'done') or (phase == 'P4' and status == 'running')
-    if required:
-        from coverage_gate import check
-        try:
+    try:
+        if task_type not in LEGACY_FRAME_TASKS and ((phase == 'P3' and status == 'running') or required):
+            from sample_gate import check_adapter
+            check_adapter(task_dir, task_type)
+        if required:
+            if task_type in LEGACY_FRAME_TASKS:
+                from coverage_gate import check
+            else:
+                from sample_gate import check
             check(task_dir, final=final)
             if final:
                 from optimization import gate
@@ -101,8 +112,8 @@ def enforce_coverage(task_dir, state, phase, status):
                 verdict = gate(json.loads(request.read_text(encoding='utf-8-sig')))
                 if not verdict['passed']:
                     raise ValueError('multi-objective optimization gate failed')
-        except (ValueError, KeyError, TypeError, OSError) as exc:
-            raise SystemExit('Full-pool coverage gate refused: ' + str(exc))
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        raise SystemExit('Task adapter / coverage / quality gate refused: ' + str(exc))
 
 
 def cmd_set(args):
@@ -242,7 +253,7 @@ def main():
     p.add_argument('--task-id', required=True)
     p.add_argument('--requirement', required=True)
     p.add_argument('--task-type', required=True,
-                   choices=['detection', 'ocr', 'healthbar', 'synthesis', 'deploy'])
+                   choices=sorted(DEFINITIONS))
     p.add_argument('--branch', default='')
     p.add_argument('--force', action='store_true')
     p.set_defaults(func=cmd_init)
@@ -281,3 +292,4 @@ def main():
 
 if __name__ == '__main__':
     sys.exit(main())
+

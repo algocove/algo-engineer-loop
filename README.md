@@ -24,7 +24,7 @@
 
 **Algo Engineer Loop 把需求理解、问题建模、数据诊断、实验设计和验收组织成一条连续的工作流。** 它帮助宿主 AI Agent 检查已有实现，选择合适方法，使用工具验证假设，再根据证据推进下一步。
 
-> 通用的是工程方法与分析接口。当前已落地的专业路由以目标检测、OCR和血条回归为主；训练器、合成器及其他领域适配器需要接入已有项目。它不是独立聊天模型，也不承诺自动解决所有算法问题。
+> 通用的是工程方法与分析接口。当前提供21种任务定义与路由，原有视觉路线附带专业子Skill约定；各类训练器、合成器与领域适配器需要接入已有项目。它不是独立聊天模型，也不承诺自动解决所有算法问题。
 
 ![从用户需求到算法定义和验收约束](assets/requirement-map.png)
 
@@ -107,16 +107,24 @@ python scripts/harness_state.py init --task-dir work/my-game --task-id my-game -
 
 通用工具的输入、输出、单位和限制见[优化合同](contracts/optimization.md)，执行时机见[优化循环](workflows/optimization.md)。
 
-### 支持的算法路线
+### 21 种任务路线，按问题选择方法
 
-| 路线 | 典型目标 | 专业实现接入 |
-|---|---|---|
-| 目标检测 | 武器、图标、角色、HUD目标 | `game-detection-iteration` |
-| OCR | 弹药、车速、计数、百分比 | `ocr-iterative-cleaning` |
-| 定位与回归 | 血条、体力条及连续读数 | `game-health-bar-iteration` |
-| 数据合成 / 模型部署 | 补齐分布、导出和运行时一致性 | `game-data-synthesis` / `model-deployment` |
+| 方向 | 任务类型 |
+|---|---|
+| 视觉理解 | 检测、分类/多标签、分割、跟踪、关键点/姿态、OCR |
+| 数值与信号 | 血条定位回归、通用回归、时序预测、时序事件 |
+| 检索与决策 | 图像/特征检索、异常检测、推荐与排序 |
+| 语言与音频 | NLP分类/信息抽取、RAG问答、音频事件、语音转写 |
+| 跨模态与工程 | 多模态融合、模型压缩加速、数据合成、部署 |
 
-这些子 Skill 是外部依赖名称，不代表仓库中已经包含对应训练器。架构、输入尺寸和数据配方遵循具体任务合同。
+每条路线都有输入输出、候选指标、划分约束和最小基线；查看[完整目录](workflows/task-catalog.md)。状态CLI已接受全部21种类型。**任务定义和门禁已实现，不等于打包了21套训练器**：新增路线在训练前必须验证实际执行器和评估器，缺失则阻止启动。
+
+```bash
+python scripts/task_catalog.py --type forecasting
+python scripts/harness_state.py init --task-dir work/forecast --task-id forecast --task-type forecasting --requirement "预测未来信号"
+```
+
+原有视频帧覆盖协议保留。文本、音频、查询与时间窗使用[通用样本合同](contracts/task-adapter.md)，仍检查唯一ID、逐轮翻倍、完整覆盖和数据隔离。
 
 ## 系统设计
 
@@ -226,3 +234,4 @@ python scripts/render_showcase.py --font /path/to/chinese-font.ttf
 ```
 
 Windows可使用系统已有的中文字体文件。脚本会执行构造样本分析，再更新assets中的图表、动图及原始报告；不会训练模型或读取用户数据。
+
