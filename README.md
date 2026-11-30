@@ -8,7 +8,7 @@
 
 Turn a real-world requirement into a defined problem, a controlled experiment, and a verifiable result.
 
-[![Core tests](https://github.com/comfortableasd/algo-engineer-loop/actions/workflows/tests.yml/badge.svg)](https://github.com/comfortableasd/algo-engineer-loop/actions/workflows/tests.yml)
+[![Core tests](https://github.com/algocove/algo-engineer-loop/actions/workflows/tests.yml/badge.svg)](https://github.com/algocove/algo-engineer-loop/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![Core](https://img.shields.io/badge/Core-standard_library-16877A)
 
@@ -65,7 +65,7 @@ despite meeting quality. No paper's benchmark gains are attributed to this proje
 Python **3.12+**. Core commands require no GPU, API key or ML framework.
 
 ```bash
-git clone https://github.com/comfortableasd/algo-engineer-loop.git
+git clone https://github.com/algocove/algo-engineer-loop.git
 cd algo-engineer-loop
 python -m unittest discover -s tests -v
 python scripts/demo_optimization.py --output-dir work/optimization-demo
