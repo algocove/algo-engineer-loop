@@ -10,7 +10,7 @@
 
 理解需求 · 定义问题 · 设计实验 · 迭代模型 · 验收交付
 
-[![Core tests](https://github.com/comfortableasd/algo-engineer-loop/actions/workflows/tests.yml/badge.svg)](https://github.com/comfortableasd/algo-engineer-loop/actions/workflows/tests.yml)
+[![Core tests](https://github.com/algocove/algo-engineer-loop/actions/workflows/tests.yml/badge.svg)](https://github.com/algocove/algo-engineer-loop/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![Core dependencies](https://img.shields.io/badge/Core-standard_library-16877A)
 
@@ -69,7 +69,7 @@
 核心工具只需要 **Python 3.12+**，不需要 GPU，也不安装机器学习框架。
 
 ```bash
-git clone https://github.com/comfortableasd/algo-engineer-loop.git
+git clone https://github.com/algocove/algo-engineer-loop.git
 cd algo-engineer-loop
 
 # 运行测试
