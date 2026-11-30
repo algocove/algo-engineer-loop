@@ -1,0 +1,7 @@
+{
+  "name": "algo-engineer-loop",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "postCreateCommand": "python -m unittest discover -s tests -v"
+}
