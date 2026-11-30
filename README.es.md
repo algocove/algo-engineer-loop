@@ -33,7 +33,7 @@ Duplica los ejemplos reales únicos de desarrollo en cada ronda de ampliación h
 ## Inicio rápido
 
 ```bash
-git clone https://github.com/comfortableasd/algo-engineer-loop.git
+git clone https://github.com/algocove/algo-engineer-loop.git
 cd algo-engineer-loop
 python -m unittest discover -s tests -v
 python scripts/demo_optimization.py --output-dir work/optimization-demo
