@@ -78,6 +78,13 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(run('set','--phase','P3','--status','done').returncode,0)
         self.dump('final.jsonl',self.records[:4])
         self.assertNotEqual(run('set','--phase','P4','--status','done','--evidence','review.log').returncode,0)
+        self.dump('final.jsonl',self.records)
+        self.assertNotEqual(run('set','--phase','P4','--status','done','--evidence','review.log').returncode,0)
+        request=self.root/'optimization_gate.json'
+        request.write_text(json.dumps({'metrics':{'f1':0.5},'rules':{'f1':{'direction':'min','limit':0.9}}}),encoding='utf-8')
+        self.assertNotEqual(run('set','--phase','P4','--status','done','--evidence','review.log').returncode,0)
+        request.write_text(json.dumps({'metrics':{'f1':1},'rules':{'f1':{'direction':'min','limit':0.9}}}),encoding='utf-8')
+        self.assertEqual(run('set','--phase','P4','--status','done','--evidence','review.log').returncode,0)
 
 
 if __name__ == '__main__':

@@ -1,55 +1,183 @@
-# algo-engineer-loop
+<div align="center">
 
-游戏算法工程师的可复用 Skill 与执行门禁：需求 → 全量素材建池 → 数据审计 → 训练清洗迭代 → 独立验收 → 导出与部署。
+<img src="assets/hero.svg" alt="Algorithm Engineer Loop — Evidence-driven game perception" width="100%" />
 
-核心目标是避免“仅测几百帧，便声称处理全部视频”。这是编排与证据校验项目，不是已经集成所有检测/OCR模型的训练框架，也不保证零误识别。
+# Algorithm Engineer Loop
 
-## 结构
+**从真实视频到可验收模型的算法工程闭环**
 
-- `SKILL.md`：Agent入口和任务编排
-- `contracts/`：任务合同与模板
-- `workflows/`：P0–P9、路由和全池处理协议
-- `adapters/`：算力与工具适配
-- `evidence/`：质量门禁与证据规则
-- `scripts/`：状态管理、全池覆盖检查、可选GPU查询
-- `tests/`：独立临时数据测试，不使用真实数据
+全池覆盖 · 受控实验 · 数据驱动优化 · 可追溯交付
 
-## 快速使用
+[![Core tests](https://github.com/comfortableasd/algo-engineer-loop/actions/workflows/tests.yml/badge.svg)](https://github.com/comfortableasd/algo-engineer-loop/actions/workflows/tests.yml)
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
+![Core dependencies](https://img.shields.io/badge/Core-standard_library-16877A)
 
-Python 3.12+，核心功能无第三方依赖。命令在仓库根目录运行。
+[快速开始](#快速开始) · [能力矩阵](#能力矩阵) · [系统设计](#系统设计) · [数据合同](contracts/optimization.md) · [Agent 入口](SKILL.md)
 
-```sh
+</div>
+
+---
+
+## 为什么需要这个项目
+
+游戏感知模型的难点常常发生在训练之外：相邻帧泄漏、合成与实机不一致、少量样本上的虚高指标，以及部署时的预处理偏差。
+
+**Algo Engineer Loop 将数据范围、实验条件和验收证据变成可检查的合同。** 它为检测、OCR、血条回归组织统一的工程闭环，帮助 Agent 明确下一步、验证完成条件，并留下可复现记录。
+
+> **当前定位**：可运行的分析工具、覆盖门禁和 Agent 工作流。模型训练、图像合成、特征提取和部署运行时通过已有项目接入；本仓库不包含完整训练框架，不宣称零误识别或尚未实测的性能收益。
+
+<table>
+<tr>
+<td width="33%"><strong>Coverage first</strong><br/>以原始视频帧 × ROI 为总分母。几百帧抽测通过，不能代表全池完成。</td>
+<td width="33%"><strong>Controlled iteration</strong><br/>先归因，再改变一个因素。使用一致的数据、环境与指标比较候选。</td>
+<td width="33%"><strong>Evidence over claims</strong><br/>输出带哈希的报告，分清覆盖、质量、部署与独立测试结论。</td>
+</tr>
+</table>
+
+## 快速开始
+
+核心工具只需要 **Python 3.12+**，不需要 GPU，也不安装机器学习框架。
+
+```bash
+git clone https://github.com/comfortableasd/algo-engineer-loop.git
+cd algo-engineer-loop
+
+# 运行测试
 python -m unittest discover -s tests -v
-python scripts/harness_state.py init --task-dir work/demo --task-id demo --requirement "清洗全部真实视频帧" --task-type detection
-python scripts/harness_state.py show --task-dir work/demo
+
+# 跑通全部六项通用分析，生成请求和报告
+python scripts/demo_optimization.py --output-dir work/optimization-demo
+
+# 初始化真实任务的状态记录
+python scripts/harness_state.py init --task-dir work/my-game --task-id my-game --task-type detection --requirement "审核全部指定视频帧"
 ```
 
-将整个仓库复制或克隆到你的Agent支持的skills/algo-engineer-loop目录，或直接让Agent读取本仓库SKILL.md。按任务另行配置路由文档引用的专业子Skill；本仓库不自动下载或安装这些依赖。
+私有仓库克隆需要自己的 GitHub 授权。Demo 使用**程序构造的测试样本**，用于验证接口与报告；其中数值不是游戏模型实测结果。真实任务按[全池协议](workflows/full-pool.md)生成解码清册和逐帧审核记录。
 
-## 全池覆盖协议
+<details>
+<summary><strong>在云端或 Agent 中使用</strong></summary>
 
-按[full-pool.md](workflows/full-pool.md)生成实际视频解码清册、完整帧×ROI清单和逐ID预测审核记录，再创建任务目录中的coverage_contract.json。不能用测试夹具代替真实证据。
+- **GitHub Codespaces**：仓库 `Code → Codespaces → Create codespace on main`；项目提供开发容器，创建后自动运行测试。云实例需自行启动，可能消耗账号配额。
+- **Codex Cloud**：授权此私有仓库作为环境源，使用 `python -m unittest discover -s tests -v` 验证环境。
+- **本地 Agent**：让 Agent 读取 [SKILL.md](SKILL.md)，或将整个仓库放到其支持的 `skills/algo-engineer-loop` 目录。
+- **GPU/训练**：开发容器不包含 CUDA；按任务配置训练环境和专业子 Skill。远程GPU查询为可选适配器，依赖 `requirements-optional.txt`。
 
-```sh
-python scripts/coverage_gate.py --task-dir work/demo --partial
-python scripts/coverage_gate.py --task-dir work/demo
-python scripts/coverage_gate.py --task-dir work/demo --final
+</details>
+
+## 能力矩阵
+
+| 能力 | 可运行入口 | 解决的问题 | 实现边界 |
+|---|---|---|---|
+| 全池覆盖 | `coverage_gate.py` | 漏帧、漏ROI、子集冒充全量、未翻倍 | 核对清册与证据，不替代人工真值 |
+| 主动学习 | `optimization.py select` | 审核量大、集中在同一段录像 | 分组均衡 + 不确定性排序；不跳过最终全池 |
+| 实验与消融 | `optimization.py ablate` | 多因素同时改变，无法归因 | 单因素配置检查、同条件指标比较 |
+| 真实—合成差异 | `optimization.py domain-gap` | 长尾状态缺失、实机效果落差 | 分桶分布与错误率分析；不自动渲染图像 |
+| 校准与拒识 | `optimization.py calibrate` | 高分误识别、靠拒识掩盖错误 | ECE/Brier诊断、风险—覆盖率阈值选择；非概率重校准拟合 |
+| 多目标验收 | `optimization.py gate` | 精度提升却延迟/显存超标 | 所有约束同时通过，缺失指标失败 |
+| 新数据回归 | `optimization.py regression` | 新录像/版本上的局部退化 | 相同ID与GT配对、逐组检查、新失败清单；非无标签漂移检测 |
+| 状态与恢复 | `harness_state.py` | 阶段断档、缺证据仍标记完成 | 状态记录 + 覆盖前置检查 |
+
+通用工具的输入、输出、单位和限制见[优化合同](contracts/optimization.md)，执行时机见[优化循环](workflows/optimization.md)。
+
+### 支持的算法路线
+
+| 路线 | 典型目标 | 专业实现接入 |
+|---|---|---|
+| 目标检测 | 武器、图标、角色、HUD目标 | `game-detection-iteration` |
+| OCR | 弹药、车速、计数、百分比 | `ocr-iterative-cleaning` |
+| 定位与回归 | 血条、体力条及连续读数 | `game-health-bar-iteration` |
+| 数据合成 / 模型部署 | 补齐分布、导出和运行时一致性 | `game-data-synthesis` / `model-deployment` |
+
+这些子 Skill 是外部依赖名称，不代表仓库中已经包含对应训练器。架构、输入尺寸和数据配方遵循具体任务合同。
+
+## 系统设计
+
+```mermaid
+flowchart LR
+    A[需求与真实录像] --> B[任务合同与全池清册]
+    B --> C[分组划分与标签审计]
+    C --> D[选样 · 差异分析 · 实验设计]
+    D --> E[外部训练与合成适配器]
+    E --> F[逐帧预测与复核]
+    F --> G{质量与覆盖均通过?}
+    G -- 否 --> D
+    G -- 是 --> H[冻结盲测 · 导出 · 部署验收]
+    H --> I[带证据的交付]
+    J[新录像与版本回归] --> D
 ```
 
-第一条检查已完成扩量轮；第二条要求开发池全部覆盖；第三条要求最终同一权重对全池推理与复核。初始化后直接执行这些命令因缺合同失败是预期行为。
+```text
+algo-engineer-loop/
+├── SKILL.md                 Agent入口与编排原则
+├── contracts/               输入、指标和交付合同
+├── workflows/               P0–P9、全池协议、优化循环
+├── adapters/                算力与外部工具边界
+├── evidence/                质量门禁与证据规则
+├── scripts/                 可执行分析和状态工具
+├── tests/                   隔离回归测试
+├── assets/                  项目说明图
+├── .devcontainer/           云端开发环境配置
+└── .github/workflows/       自动测试配置
+```
 
-累计唯一真实开发ID至少500→1000→2000→…→全量（初始数量可在合同定义）。重复采样、合成数据和增强副本不算新增。train/val/test按录像隔离，test不参与扩量调参；最终全池审计和独立测试指标分别报告。
+## 全量意味着什么
 
-## 云端环境
+**原始帧槽总池 ≠ 已筛选样本 ≠ 训练集 ≠ 独立测试集。**
 
-本仓库提供 `.devcontainer/` 配置，可在GitHub仓库 **Code → Codespaces → Create codespace on main** 启动。容器启动后自动运行核心测试。Codespaces可能占用账号配额，配置文件存在不代表已启动云机器。
+1. 从实际解码结果固定所有视频的帧数与ROI清单。
+2. 逐轮累计唯一开发ID至少翻倍：`500 → 1,000 → 2,000 → … → 全部`，初始量由任务定义。
+3. 增强副本、重复采样和合成图片不计作新增真实帧；未知、未裁和隔离未处理保留在未完成分母。
+4. 最终同一权重覆盖所有帧槽并留审核证据；训练、验证、盲测分别统计。
 
-GitHub Actions在push/PR时运行相同测试。若使用Codex Cloud，将该私有仓库授权给GitHub连接并选作环境仓库；启动命令为 `python -m unittest discover -s tests -v`。当前开发容器不带CUDA/GPU训练环境。
+```bash
+# 检查已完成扩量轮；不代表全池已完成
+python scripts/coverage_gate.py --task-dir work/my-game --partial
+# 要求开发池全部完成
+python scripts/coverage_gate.py --task-dir work/my-game
+# 要求最终同一权重覆盖并复核全部帧槽
+python scripts/coverage_gate.py --task-dir work/my-game --final
+```
 
-## 可选远程GPU查询
+缺少真实合同和证据时拒绝通过是预期行为。全池审核不能替代[独立测试纪律](evidence/gates.md)。
 
-安装requirements-optional.txt，创建未纳入Git的hosts.json（数组，每项含ip和可选label），并用外部凭证文件配置JumpServer。仅在需要时运行pick_gpu.py。此仓库没有作者的内网地址、真实主机或登录凭证。
+## 优化一次，而不是只改一个数字
 
-## 能力边界
+以“合成图标验证好、暗场真实录像误识别多”为例：
 
-门禁验证ID集合、增长、文件存在和SHA-256一致性；不能验证每个人工标签的真实性，也不能阻止直接手改JSON。需要真实解码日志和可追溯逐图复核证据。覆盖门禁不代替精度、误报率或部署测试。
+| 步骤 | 动作 | 产物 |
+|---|---|---|
+| 定位 | 按暗场/尺寸/遮挡分桶比较真实与合成 | 分布缺口和错误率差异 |
+| 补样 | 优先审核未覆盖录像和混淆样本 | 新增唯一ID与审核记录 |
+| 实验 | 仅调整暗场合成比例，固定其他条件 | 单因素配对消融报告 |
+| 选择 | 分析置信度，约束错误率和保留率 | 阈值与风险—覆盖率曲线 |
+| 验收 | 同时检查质量、延迟、显存、拒识率 | 多目标门禁与回归清单 |
+| 扩量 | 用保留候选继续扩大真实开发覆盖 | 下一轮合同与全池进度 |
+
+这是工作流示例，不是本项目已经实现的游戏精度提升案例。
+
+## 验证与工程约束
+
+- **可重现**：报告记录输入/工具SHA-256；任务manifest另存checkpoint、标签、数据版本、环境及原始日志。
+- **防泄漏**：按录像/背景源隔离；选样、消融、阈值优化不使用冻结test。
+- **多维验收**：明确p50/p95、预热、GPU同步、batch与计时范围；拒绝缺失指标。
+- **谨慎解释**：单seed不证明显著性，连续帧不等于独立样本，模型银标一致率不等于人工真值准确率。
+- **隐私**：凭证、主机配置、视频、标签、权重和任务产物不纳入Git。
+
+测试覆盖漏帧、重复ID、扩量不足、旧权重、test泄漏、多因素混杂、拒识约束、缺失指标及分组退化。CI状态以页首实际工作流徽章为准。
+
+## 继续阅读
+
+| 文档 | 内容 |
+|---|---|
+| [Agent入口](SKILL.md) | 如何调用与恢复任务 |
+| [全池处理协议](workflows/full-pool.md) | 分母、扩量、完成条件 |
+| [通用优化循环](workflows/optimization.md) | 六项能力如何组合 |
+| [优化数据合同](contracts/optimization.md) | 字段、退出码、统计口径 |
+| [阶段执行手册](workflows/phases.md) | 从受理到交付的P0–P9 |
+| [质量门禁](evidence/gates.md) | 任务指标与独立验收 |
+
+---
+
+<div align="center">
+<sub>Built for measurable progress — from the first reviewed frame to the complete real-world pool.</sub>
+</div>

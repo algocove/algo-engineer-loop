@@ -95,6 +95,12 @@ def enforce_coverage(task_dir, state, phase, status):
         from coverage_gate import check
         try:
             check(task_dir, final=final)
+            if final:
+                from optimization import gate
+                request = Path(task_dir) / 'optimization_gate.json'
+                verdict = gate(json.loads(request.read_text(encoding='utf-8-sig')))
+                if not verdict['passed']:
+                    raise ValueError('multi-objective optimization gate failed')
         except (ValueError, KeyError, TypeError, OSError) as exc:
             raise SystemExit('Full-pool coverage gate refused: ' + str(exc))
 

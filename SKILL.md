@@ -19,6 +19,7 @@ description: 算法工程师端到端迭代闭环。将需求与真实素材转�
 | 验收规则 | [evidence/gates.md](evidence/gates.md) | 原指标阈值、冻结集和反作弊 |
 | 证据记录 | [evidence/records.md](evidence/records.md) | 可复现结论与恢复依据 |
 | 模板 | [contracts/templates.md](contracts/templates.md) | plan/state/报告模板 |
+| 通用优化 | [workflows/optimization.md](workflows/optimization.md) | 主动选样、消融、域差异、拒识、多目标验收、新数据回归 |
 
 执行链：需求 → 合同与路由 → P0–P9 当前阶段 → 子 Skill/脚本 → 真实结果 → 门禁 → 写状态 → 下一动作。
 
@@ -35,6 +36,7 @@ description: 算法工程师端到端迭代闭环。将需求与真实素材转�
 3. 沿用脚本路径 `scripts/harness_state.py`、`scripts/pick_gpu.py` 和根目录 hosts.json；沿用原CLI；清洗训练任务现需coverage_contract.json才能通过完成门禁。
 4. 阶段完成前核实产物及证据，使用原状态脚本写下一动作；失败先归因，再决定重试、修订或升级。
 5. 任务产物放 `<task_dir>/data/`、`runs/Rxx/`、`deliver/`、`logs/`，不写进 Skill。
+6. P3根据错误归因选择通用优化命令，输入字段见[优化合同](contracts/optimization.md)。禁止只生成建议便标记优化成功。P4及后续完成节点还需任务目录的`optimization_gate.json`（gate命令的输入），实时重算多目标门禁；缺失或失败拒绝完成。阈值和指标必须来自任务合同及实际评测，不能靠自填数字放行。
 
 ## 执行原则
 
