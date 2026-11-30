@@ -39,28 +39,28 @@ def canvas(title, subtitle, path, height=640):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--font', type=Path, required=True, help='Chinese-capable .ttf/.ttc font')
+    parser.add_argument('--font', type=Path, required=True, help='Readable Latin .ttf/.ttc font, e.g. Arial or DejaVu Sans')
     args = parser.parse_args()
     assets = ROOT/'assets'
     assets.mkdir(exist_ok=True)
-    im,d=canvas('你的通用算法工程师助手','从“我想解决这个问题”，到可执行、可验证的算法方案。',args.font,400)
-    for x,small,big in [(48,'01  UNDERSTAND','理解实际需求'),(424,'02  ENGINEER','定义与迭代算法'),(800,'03  VALIDATE','用证据验收交付')]:
+    im,d=canvas('Your algorithm engineering assistant','From a real-world problem to an executable, verifiable solution.',args.font,400)
+    for x,small,big in [(48,'01  UNDERSTAND','Define the problem'),(424,'02  ENGINEER','Test and iterate'),(800,'03  VALIDATE','Verify the result')]:
         d.rounded_rectangle((x,165,x+350,295),radius=18,fill=CARD)
         d.text((x+22,187),small,font=font(16,args.font),fill=TEAL)
         d.text((x+22,222),big,font=font(26,args.font),fill=INK)
     d.text((48,345),'ALGO ENGINEER LOOP  /  Agent workflow + executable analysis tools',font=font(16,args.font),fill=MUTED)
     im.save(assets/'assistant-hero.png',optimize=True)
 
-    im,d=canvas('需求不是模型名称，而是一个待解决的问题','需求拆解示意 · 由宿主 Agent 推理，当前主要接入视觉感知任务',args.font,650)
-    headings=['用户的实际需求','转成算法定义','明确验证与约束']
+    im,d=canvas('Start with a problem, not a model name','Illustrative task framing by the host Agent; three vision examples.',args.font,650)
+    headings=['Real-world requirement','Algorithmic task','Acceptance criteria']
     for x,h in zip([48,424,800],headings): d.text((x,145),h,font=font(23,args.font),fill=TEAL)
-    examples=[['暗场总是认错武器','检测 / 类别混淆分析','误报、漏报、场景覆盖'],['数字偶尔突然跳变','OCR + 时序问题定位','整串错误、空白、延迟'],['读血条，还要足够快','定位 + 数值回归','最大误差、p95、显存']]
+    examples=[['Wrong icons in dark scenes','Detection / class confusion','False positives, coverage'],['Readings jump unexpectedly','OCR + temporal diagnosis','String errors, blanks, latency'],['Read health bars quickly','Localization + regression','Max error, p95, memory']]
     for j,example in enumerate(examples):
         y=203+j*115
         for x,t in zip([48,424,800],example):
             d.rounded_rectangle((x,y,x+350,y+84),radius=12,fill=CARD)
             d.text((x+18,y+28),t,font=font(22,args.font),fill=INK)
-    d.text((48,590),'先检查数据、已有代码和运行链路，再决定规则、训练、增强或部署修复。',font=font(19,args.font),fill=MUTED)
+    d.text((48,590),'Inspect data, existing code and runtime before choosing rules, training or deployment fixes.',font=font(19,args.font),fill=MUTED)
     im.save(assets/'requirement-map.png',optimize=True)
 
     # Run the actual tools. Persist exact requests, reports and stdout for reproducibility.
@@ -125,15 +125,15 @@ def main():
 
     # Animated presentation of actual command results; not a desktop screen recording.
     steps=[
-      ('你的需求','暗场图标经常认错，推理延迟需要低于10ms。','需求拆解示例；后续命令使用构造数据。'),
-      ('01  select',f"选取 {reports['select']['selected_count']} 个待审样本",'按录像分组轮询，不确定性排序；不使用冻结test。'),
-      ('02  domain-gap',f"分桶分布总变差 = {reports['domain-gap']['slice_distribution_total_variation']:.2f}",'暗场真实样本较多，合成样本覆盖不足。'),
-      ('03  calibrate',f"选择阈值 {reports['calibrate']['selected']['threshold']:.2f}，保留 {reports['calibrate']['selected']['coverage']:.0%}",'同时检查风险上界与最低保留率。'),
-      ('04  gate','精度约束通过；延迟12ms > 10ms，拒绝放行。','实际退出码 2：单个指标提升不能抵消另一项超标。'),
-      ('可追溯的下一步','保留原始报告，定位延迟并设计下一次实验。','报告包含输入与工具SHA-256；不自动伪造训练成果。')]
+      ('Your requirement','Fix dark-scene icon errors; keep inference below 10 ms.','Illustrative requirement. All commands below use constructed fixtures.'),
+      ('01  select',f"Selected {reports['select']['selected_count']} samples for review",'Balance video groups and rank uncertainty; exclude the frozen test set.'),
+      ('02  domain-gap',f"Slice distribution total variation = {reports['domain-gap']['slice_distribution_total_variation']:.2f}",'The fixture has more dark real-domain samples than synthetic ones.'),
+      ('03  calibrate',f"Threshold {reports['calibrate']['selected']['threshold']:.2f} | Retained coverage {reports['calibrate']['selected']['coverage']:.0%}",'Check both the upper risk bound and the minimum retained coverage.'),
+      ('04  gate','Quality passes. Latency 12 ms > 10 ms: reject candidate.','Actual exit code 2: quality gains cannot cancel a latency violation.'),
+      ('A traceable next step','Keep the reports. Diagnose latency. Design the next experiment.','Reports include input and tool SHA-256 hashes; no training results are claimed.')]
     frames=[]
     for i,(title,line,detail) in enumerate(steps):
-        im,d=canvas('需求 → 算法问题 → 工具分析 → 验收决策','实际CLI结果动画回放 · 构造示例数据 · 非桌面录屏 / 非游戏实测',args.font,500)
+        im,d=canvas('Requirement > Algorithm > Analysis > Decision','Actual CLI output replay | Constructed fixtures | Not a screen recording or model benchmark',args.font,500)
         d.rounded_rectangle((48,145,1152,405),radius=18,fill=CARD)
         d.text((76,172),title,font=font(27,args.font),fill=TEAL)
         d.text((76,235),line,font=font(26,args.font),fill=INK)

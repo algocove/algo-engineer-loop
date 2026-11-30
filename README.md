@@ -48,9 +48,9 @@ flowchart LR
 
 ## See the tools work
 
-![Actual CLI results replayed as an illustrated demo; Chinese captions](assets/assistant-demo.gif)
+![Actual CLI results replayed as an illustrated demo; English captions](assets/assistant-demo.gif)
 
-The animation replays actual CLI outputs on **constructed fixtures**, with Chinese
+The animation replays actual CLI outputs on **constructed fixtures**, with English
 captions. It is not a live application recording or a real-model benchmark.
 [Raw requests and results](assets/showcase-evidence.json) · [Static preview](assets/demo-poster.png).
 
@@ -189,7 +189,7 @@ avoid unverifiable accuracy claims. Keep recordings, labels, credentials, host
 configuration and checkpoints out of Git.
 
 Optional chart regeneration: install `Pillow` and `matplotlib`, then run
-`python scripts/render_showcase.py --font /path/to/chinese-font.ttf`. These are not
+`python scripts/render_showcase.py --font /path/to/latin-font.ttf`. These are not
 core dependencies. README translations describe the same capabilities and limits;
 the English README is the reference overview, not a claim that all manuals are translated.
 
