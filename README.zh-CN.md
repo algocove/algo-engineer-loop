@@ -13,6 +13,7 @@
 [![Core tests](https://github.com/algocove/algo-engineer-loop/actions/workflows/tests.yml/badge.svg)](https://github.com/algocove/algo-engineer-loop/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![Core dependencies](https://img.shields.io/badge/Core-standard_library-16877A)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
 [观看 Demo](#看它如何工作) · [快速开始](#快速开始) · [能力矩阵](#能力矩阵) · [系统设计](#系统设计) · [数据合同](contracts/optimization.md) · [Agent 入口](SKILL.md)
 
@@ -127,6 +128,10 @@ python scripts/harness_state.py init --task-dir work/forecast --task-id forecast
 ```
 
 原有视频帧覆盖协议保留。文本、音频、查询与时间窗使用[通用样本合同](contracts/task-adapter.md)，仍检查唯一ID、逐轮翻倍、完整覆盖和数据隔离。
+
+## 贡献与复现
+
+贡献范围、证据要求、隐私规则和 Pull Request 检查清单见 [CONTRIBUTING.md](CONTRIBUTING.md)。项目采用 [Apache License 2.0](LICENSE)。
 
 ## 系统设计
 
