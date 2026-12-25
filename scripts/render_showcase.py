@@ -10,6 +10,8 @@ import subprocess
 import sys
 import tempfile
 
+from showcase_transcript import public_stdout
+
 from PIL import Image, ImageDraw, ImageFont
 import matplotlib
 matplotlib.use('Agg')
@@ -63,7 +65,7 @@ def main():
     d.text((48,590),'Inspect data, existing code and runtime before choosing rules, training or deployment fixes.',font=font(19,args.font),fill=MUTED)
     im.save(assets/'requirement-map.png',optimize=True)
 
-    # Run the actual tools. Persist exact requests, reports and stdout for reproducibility.
+    # Run the actual tools. Persist exact requests, reports and normalized CLI output for reproducibility.
     with tempfile.TemporaryDirectory(prefix='algo-showcase-') as temp:
         work=Path(temp)
         rows=[]
@@ -88,7 +90,7 @@ def main():
             result=subprocess.run([sys.executable,str(ROOT/'scripts/optimization.py'),name,'--input',str(request),'--output',str(output)],capture_output=True,text=True,encoding='utf-8')
             if result.returncode not in (0,2):raise RuntimeError(result.stderr+result.stdout)
             reports[name]=json.loads(output.read_text(encoding='utf-8'))
-            transcript.append({'command':name,'exit_code':result.returncode,'stdout':result.stdout.replace(str(work),'<demo-dir>')})
+            transcript.append({'command':name,'exit_code':result.returncode,'stdout':public_stdout(result.stdout, name, reports[name])})
         (assets/'showcase-evidence.json').write_text(json.dumps({'kind':'constructed_fixture_not_benchmark','requests':requests,'reports':reports,'transcript':transcript},ensure_ascii=False,indent=2),encoding='utf-8')
 
     plt.rcParams.update({'font.family':'DejaVu Sans','axes.spines.top':False,'axes.spines.right':False,'figure.facecolor':'#f5f8fc','axes.facecolor':'#ffffff','axes.titleweight':'bold','font.size':11})
