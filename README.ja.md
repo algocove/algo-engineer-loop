@@ -50,4 +50,4 @@ python scripts/demo_research.py --output-dir work/research-demo
 
 ![Illustrative analysis; constructed fixtures](assets/optimization-reports.png)
 
-詳細文書は英語・中国語が混在します。英語READMEが概要の基準です。公開リポジトリであるだけではオープンソースの許諾にはなりません。ライセンスは未選択です。認証情報、実データ、重みをコミットしないでください。
+詳細文書は英語・中国語が混在します。英語READMEが概要の基準です。本プロジェクトは [Apache License 2.0](LICENSE) を採用しています。利用条件はライセンスを参照してください。認証情報、実データ、重みをコミットしないでください。

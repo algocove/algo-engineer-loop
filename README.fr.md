@@ -50,4 +50,4 @@ Couverture complète, sélection équilibrée par groupe, comparaison à facteur
 
 ![Illustrative analysis; constructed fixtures](assets/optimization-reports.png)
 
-Les manuels détaillés mêlent anglais et chinois ; le README anglais fait référence pour la présentation. Aucune licence n’a encore été choisie. Un dépôt public ne constitue pas, à lui seul, une licence open source. Ne commitez pas de secrets, de données privées ou de poids.
+Les manuels détaillés mêlent anglais et chinois ; le README anglais fait référence pour la présentation. Le projet est sous [licence Apache 2.0](LICENSE). Consultez le fichier de licence pour connaître ses conditions. Ne commitez pas de secrets, de données privées ou de poids.

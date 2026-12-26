@@ -50,4 +50,4 @@ Cobertura total, selección equilibrada por grupos, comparación de un único fa
 
 ![Illustrative analysis; constructed fixtures](assets/optimization-reports.png)
 
-Los manuales detallados están en inglés y chino; el README inglés es la referencia del resumen. Todavía no se ha elegido una licencia. Hacer público el repositorio no concede por sí solo una licencia de código abierto. No incluyas credenciales, datos privados ni pesos en Git.
+Los manuales detallados están en inglés y chino; el README inglés es la referencia del resumen. El proyecto usa la [licencia Apache 2.0](LICENSE). Consulta el archivo de licencia para conocer sus términos. No incluyas credenciales, datos privados ni pesos en Git.

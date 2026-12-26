@@ -199,6 +199,4 @@ the English README is the reference overview, not a claim that all manuals are t
 [Agent entry](SKILL.md) · [Engineering contracts](contracts/optimization.md) ·
 [Launch drafts](docs/launch-kit.md) · [Public launch plan](docs/public-launch-plan.md).
 
-**License:** no open-source license has been selected yet. Public repository
-visibility alone does not grant an open-source license; choose one before
-promoting the project as open source.
+**License:** [Apache License 2.0](LICENSE). See the license for its terms.
