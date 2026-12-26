@@ -11,6 +11,7 @@ Turn a real-world requirement into a defined problem, a controlled experiment, a
 [![Core tests](https://github.com/algocove/algo-engineer-loop/actions/workflows/tests.yml/badge.svg)](https://github.com/algocove/algo-engineer-loop/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 ![Core](https://img.shields.io/badge/Core-standard_library-16877A)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -198,6 +199,4 @@ the English README is the reference overview, not a claim that all manuals are t
 [Agent entry](SKILL.md) · [Engineering contracts](contracts/optimization.md) ·
 [Launch drafts](docs/launch-kit.md) · [Public launch plan](docs/public-launch-plan.md).
 
-**License:** no open-source license has been selected yet. Public repository
-visibility alone does not grant an open-source license; choose one before
-promoting the project as open source.
+**License:** [Apache License 2.0](LICENSE). See the license for its terms.

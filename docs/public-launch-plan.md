@@ -8,8 +8,9 @@ no invitations sent, and no repository visibility changed by writing it.
 
 ## Before calling it open source
 
-- Owner chooses a license; none is currently included. Public visibility alone
-  is not an open-source license. Check third-party assets and demo-data rights.
+- The owner selected [Apache License 2.0](../LICENSE). Confirm the license is
+  on the default branch before describing it as open source. Separately check
+  third-party assets and demo-data rights.
 - Run the documented setup on a clean environment and verify CI. Keep the one-command
   fixture demo free of API keys, GPU requirements and private company resources.
 - Separate shipped tools, task definitions and future adapters in the release note.
